@@ -5,6 +5,8 @@ each received message performs the same seeded count query with a configurable P
 `pg_sleep` delay. It uses Google's real Java `Subscriber` and StreamingPull transport against
 the official local Pub/Sub emulator. No production project or cloud credentials are used.
 
+[Measured results](RESULTS.md): about 3.8x versus four fixed callback workers when the database has headroom.
+
 ## Run
 
 Requires Java 21+, Maven, Python 3 and Docker (or a compatible CLI).
