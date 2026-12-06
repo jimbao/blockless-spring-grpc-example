@@ -69,6 +69,7 @@ def main():
     source = work / "blockless"
     maven = ["mvn", "-B", "-ntp", f"-Dmaven.repo.local={m2}"]
     if not args.skip_build:
+        run([sys.executable, "-m", "unittest", "discover", "-s", ROOT / "scripts"])
         if not (source / ".git").exists():
             run(["git", "init", source])
         run(["git", "-C", source, "fetch", "--depth=1", "https://github.com/jimbao/blockless.git", SHA])
