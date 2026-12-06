@@ -1,0 +1,36 @@
+name: PubSub helping executor benchmark
+on:
+  workflow_dispatch:
+  push:
+    branches: [perf/pubsub-helping-executor]
+    paths: ['pubsub-benchmark/**', '.github/workflows/pubsub-benchmark.yml']
+  pull_request:
+    paths: ['pubsub-benchmark/**', '.github/workflows/pubsub-benchmark.yml']
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Run PostgreSQL and PubSub emulator benchmark
+        run: python3 pubsub-benchmark/scripts/run.py --forks 2 --rounds 3 --output pubsub-benchmark/results
+      - name: Publish job summary
+        if: always()
+        run: |
+          if [ -f pubsub-benchmark/results/summary.md ]; then
+            cat pubsub-benchmark/results/summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pubsub-benchmark-java21
+          path: |
+            pubsub-benchmark/results/
+            pubsub-benchmark/target/surefire-reports/
+          if-no-files-found: warn
